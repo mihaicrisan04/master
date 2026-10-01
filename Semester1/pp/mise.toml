@@ -1,0 +1,18 @@
+[tools]
+java = "temurin-21"
+
+[env]
+VIPER_HOME = "{{env.HOME}}/opt/ViperTools"
+VIPER_JAR = "{{env.VIPER_HOME}}/backends/viperserver.jar"
+Z3_EXE = "{{env.VIPER_HOME}}/z3/bin/z3"
+BOOGIE_EXE = "{{env.VIPER_HOME}}/boogie/Binaries/Boogie"
+
+[tasks.silicon]
+description = "verify .vpr files with Silicon"
+dir = "{{cwd}}"
+run = 'java -Xss128m -cp "$VIPER_JAR" viper.silicon.SiliconRunner --logLevel ERROR --z3Exe "$Z3_EXE"'
+
+[tasks.carbon]
+description = "verify .vpr files with Carbon"
+dir = "{{cwd}}"
+run = 'java -Xss128m -cp "$VIPER_JAR" viper.carbon.Carbon --z3Exe "$Z3_EXE" --boogieExe "$BOOGIE_EXE"'
