@@ -1,5 +1,6 @@
 [tools]
 java = "temurin-21"
+watchexec = "latest"
 
 [env]
 VIPER_HOME = "{{env.HOME}}/opt/ViperTools"
@@ -7,12 +8,33 @@ VIPER_JAR = "{{env.VIPER_HOME}}/backends/viperserver.jar"
 Z3_EXE = "{{env.VIPER_HOME}}/z3/bin/z3"
 BOOGIE_EXE = "{{env.VIPER_HOME}}/boogie/Binaries/Boogie"
 
-[tasks.silicon]
-description = "verify .vpr files with Silicon"
+[tasks.verify]
+description = "verify .vpr files (default: all in the current dir) with silicon or carbon"
 dir = "{{cwd}}"
-run = 'java -Xss128m -cp "$VIPER_JAR" viper.silicon.SiliconRunner --logLevel ERROR --z3Exe "$Z3_EXE"'
+usage = '''
+flag "-b --backend <backend>" default="silicon" { choices "silicon" "carbon" }
+arg "[files]" var=#true help="defaults to *.vpr in the current dir"
+'''
+run = '''
+case "$usage_backend" in
+  silicon) backend="viper.silicon.SiliconRunner --logLevel ERROR --z3Exe $Z3_EXE" ;;
+  carbon) backend="viper.carbon.Carbon --z3Exe $Z3_EXE --boogieExe $BOOGIE_EXE" ;;
+esac
+eval "set -- ${usage_files:-*.vpr}"
+failed=0
+for file in "$@"; do
+  echo "── $file ($usage_backend)"
+  java -Xss128m -cp "$VIPER_JAR" $backend "$file" || failed=1
+done
+exit $failed
+'''
 
-[tasks.carbon]
-description = "verify .vpr files with Carbon"
+[tasks."verify:watch"]
+description = "re-verify on every .vpr save"
+alias = "vw"
 dir = "{{cwd}}"
-run = 'java -Xss128m -cp "$VIPER_JAR" viper.carbon.Carbon --z3Exe "$Z3_EXE" --boogieExe "$BOOGIE_EXE"'
+usage = '''
+flag "-b --backend <backend>" default="silicon" { choices "silicon" "carbon" }
+arg "[files]" var=#true help="defaults to *.vpr in the current dir"
+'''
+run = 'eval "set -- ${usage_files}"; watchexec --exts vpr --clear --restart -- mise run verify --backend "$usage_backend" "$@"'
