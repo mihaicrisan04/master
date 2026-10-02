@@ -15,7 +15,7 @@ run tasks from inside an assignment folder; with no files given they take every 
 - `mise verify [files]`: verify with Silicon
 - `mise verify -b carbon [files]`: verify with Carbon, use it to cross-check or when Silicon times out
 - `mise verify:watch [files]` (alias `mise vw`): re-verify on every `.vpr` save, keep it open in a terminal split while editing
-- in Zed, `cmd-shift-r` → `viper: silicon` / `viper: carbon` runs the same task on the current file
+- in Zed, the Viper extension (`~/dev/personal/zed-viper`) verifies on open and save and shows errors inline; `cmd-shift-r` → `viper: silicon` / `viper: carbon` runs the task on the current file
 
 a run exits non-zero when verification fails. Errors look like `(demo.vpr@17.11--17.30)`, meaning line 17, column 11 to line 17, column 30.
 
