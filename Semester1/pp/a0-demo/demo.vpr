@@ -1,0 +1,36 @@
+// demo assignment: run "viper: silicon" on this file
+// expected: inc and sum verify, bad fails on its postcondition
+
+field f: Int
+
+// passes: permission to x.f lets us increment it
+method inc(x: Ref)
+  requires acc(x.f)
+  ensures acc(x.f) && x.f == old(x.f) + 1
+{
+  x.f := x.f + 1
+}
+
+// fails: x.f might be <= 1 before the call, so x.f > 0 is not guaranteed
+method bad(x: Ref)
+  requires acc(x.f)
+  ensures acc(x.f) && x.f > 0
+{
+  x.f := x.f - 1
+}
+
+// passes: the loop invariant carries the closed form through each iteration
+method sum(n: Int) returns (s: Int)
+  requires n >= 0
+  ensures s == n * (n + 1) / 2
+{
+  s := 0
+  var i: Int := 0
+  while (i < n)
+    invariant 0 <= i && i <= n
+    invariant s == i * (i + 1) / 2
+  {
+    i := i + 1
+    s := s + i
+  }
+}
