@@ -18,3 +18,9 @@
 # secrets
 **/.env
 **/.env.*
+
+# teams skill: course map has account and team IDs
+.agents/skills/teams/courses.md
+
+# whatsapp skill: chat map has phone numbers
+.agents/skills/whatsapp/chats.md
